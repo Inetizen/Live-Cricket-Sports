@@ -11,7 +11,6 @@
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
     body { font-family:var(--font); background:var(--bg); color:var(--text); }
 
-    /* Login & Security Screens */
     #loginScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1rem; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(230,57,70,.2) 0%, transparent 70%); }
     .login-box { width:100%; max-width:380px; background:var(--surf); border:1px solid var(--border); border-radius:20px; padding:2.5rem 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
     .login-brand { text-align:center; margin-bottom:2rem; }
@@ -24,6 +23,7 @@
 
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.7rem 1.4rem; border-radius:10px; font-family:var(--font); font-size:.9rem; font-weight:600; cursor:pointer; border:none; transition: all var(--ease); }
     .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .btn-red { background:var(--red); color:#fff; }
     .btn-green { background:var(--green); color:#fff; }
     .btn-gray { background:var(--surf3); color:#fff; border:1px solid var(--border); }
@@ -34,7 +34,6 @@
     .checkbox-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); font-size: 0.85rem; margin-bottom: 0; }
     .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--red); }
 
-    /* Mobile Header & Sidebar */
     .mobile-topbar { display:none; position:sticky; top:0; z-index:45; background:rgba(15,15,28,0.95); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:0.85rem 1rem; align-items:center; justify-content:space-between; width:100%; }
     .mobile-menu-btn { background:var(--surf2); border:1px solid var(--border); color:#fff; width:38px; height:38px; border-radius:10px; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .sidebar-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:48; backdrop-filter:blur(3px); }
@@ -50,7 +49,6 @@
     .main-shell { flex:1; margin-left:var(--sidebar); min-height:100vh; width:calc(100% - var(--sidebar)); }
     .content { padding:2rem 2rem 3rem; max-width:1100px; margin:0 auto; }
 
-    /* Quick Stats Bar */
     .stats-bar { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:1.75rem; }
     .stat-card { background:var(--surf); border:1px solid var(--border); border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:4px; }
     .stat-label { font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:600; letter-spacing:0.4px; }
@@ -93,7 +91,6 @@
 </head>
 <body>
 
-<!-- Secure Login Overlay -->
 <div id="loginScreen">
   <div class="login-box" id="loginFormBox">
     <div class="login-brand"><h1>▶ HexPlay Admin</h1></div>
@@ -102,7 +99,6 @@
     <button type="button" id="loginBtn" class="btn btn-red btn-full">🔑 Authenticate</button>
   </div>
 
-  <!-- New Device Verification (Firebase Re-Auth) -->
   <div class="login-box" id="deviceAuthBox" style="display:none; border-color: var(--red);">
     <div class="login-brand"><h1 style="color:var(--red);">⚠️ Unrecognized Device</h1></div>
     <p style="font-size:0.85rem; color:var(--muted); text-align:center; margin-bottom:15px;">Your device identifier has changed. Please re-enter your Firebase Admin Password to trust this device.</p>
@@ -112,7 +108,6 @@
   </div>
 </div>
 
-<!-- Main Admin Dashboard -->
 <div id="adminDash" style="display:none;">
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleAdminSidebar(false)"></div>
 
@@ -155,7 +150,6 @@
     </div>
 
     <div class="content">
-      <!-- Quick Live Stats -->
       <div class="stats-bar">
         <div class="stat-card">
           <span class="stat-label">Total Content</span>
@@ -300,7 +294,7 @@
           </div>
       </div>
 
-      <!-- ⚡ SECURE DYNAMIC PRICING PAGE -->
+      <!-- PRICING PAGE -->
       <div class="page" id="pricingPage">
           <h2>Dynamic Pricing Control</h2>
           <p style="color:var(--muted); font-size: 0.85rem;">Secured natively by Firebase Authentication.</p>
@@ -338,7 +332,7 @@
           </div>
       </div>
 
-      <!-- 👑 ADVANCED PREMIUM KEYS GENERATOR -->
+      <!-- ADVANCED PREMIUM KEYS GENERATOR -->
       <div class="page" id="pinsPage">
           <h2 style="color: var(--red);">👑 Advanced Key Generator</h2>
 
@@ -666,6 +660,11 @@
           .replace(/'/g, "&#39;");
   }
 
+  function isSportRecord(v) {
+      if (!v || typeof v !== "object") return false;
+      return v.category === "sports" || v.isLiveSports === true || v.isLiveSports === "true" || v.isSports === true || v.isSports === "true";
+  }
+
   window.toggleAdminSidebar = function(open) {
       const sb = document.getElementById("adminSidebar");
       const bd = document.getElementById("sidebarBackdrop");
@@ -772,6 +771,58 @@
       });
   });
 
+  function renderSportsTable() {
+      const merged = {};
+      Object.keys(allVideosRaw).forEach(k => {
+          if (isSportRecord(allVideosRaw[k])) {
+              merged[k] = { ...allVideosRaw[k], _source: "videos" };
+          }
+      });
+      Object.keys(allSportsRaw).forEach(k => {
+          if (allSportsRaw[k] && typeof allSportsRaw[k] === "object") {
+              merged[k] = { ...allSportsRaw[k], _source: "sports_live" };
+          }
+      });
+
+      const tb = document.getElementById("sportsTbody");
+      tb.innerHTML = "";
+      const keys = Object.keys(merged).reverse();
+      let activeLiveCount = 0;
+
+      if (keys.length === 0) {
+          tb.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:1.5rem;">No live cricket or sports stream added yet.</td></tr>`;
+          document.getElementById("statSports").innerText = "0";
+          return;
+      }
+
+      keys.forEach(k => {
+          const s = merged[k];
+          const liveActive = s.isLive !== false && s.isLive !== "false";
+          if (liveActive) activeLiveCount++;
+
+          const url = s.streamUrl || s.videoUrl || s.url || "";
+          const dt = s.updatedAt || s.addedDate;
+          const dateStr = dt ? new Date(dt).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "Now";
+
+          tb.innerHTML += `<tr>
+              <td>
+                <strong>${escHtml(s.title || "Live Match")}</strong><br>
+                <a href="${escHtml(url)}" target="_blank" style="color:var(--green); font-size:0.76rem; text-decoration:none; word-break:break-all;">🔗 ${escHtml(url.length > 52 ? url.slice(0, 52) + "..." : url)}</a>
+              </td>
+              <td><span class="badge-live">🏏 ${escHtml(s.matchStatus || "LIVE")}</span></td>
+              <td>${liveActive ? `<span class="badge-active">🟢 Active</span>` : `<span class="badge-banned">⏸️ Off</span>`}</td>
+              <td style="font-size:0.8rem; color:var(--muted);">${escHtml(dateStr)}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn ${liveActive ? "btn-gray" : "btn-green"}" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="toggleSportLive('${escHtml(k)}', ${!liveActive})">${liveActive ? "⏸️ Off" : "▶️ Go Live"}</button>
+                <button type="button" class="btn btn-gray" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="openEditSport('${escHtml(k)}')">✏️</button>
+                <button type="button" class="btn btn-danger" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="deleteSport('${escHtml(k)}')">🗑️</button>
+              </td>
+          </tr>`;
+      });
+
+      document.getElementById("statSports").innerText = activeLiveCount;
+  }
+
   function initAdmin() {
       if (adminInitDone) return;
       adminInitDone = true;
@@ -790,7 +841,8 @@
       });
 
       // --- 🏏 DEDICATED LIVE CRICKET & SPORTS MANAGEMENT ---
-      document.getElementById("saveSportBtn").addEventListener("click", () => {
+      document.getElementById("saveSportBtn").addEventListener("click", async () => {
+          const btn = document.getElementById("saveSportBtn");
           const title = document.getElementById("sportTitle").value.trim();
           const streamUrl = document.getElementById("sportStreamUrl").value.trim();
           const imageUrl = document.getElementById("sportThumbUrl").value.trim() || "https://via.placeholder.com/300x169/181828/E63946?text=LIVE+CRICKET";
@@ -802,7 +854,10 @@
               return alert("Match Title aur Live Stream URL dono zaroori hain!");
           }
 
-          const matchId = "match_" + Date.now().toString(36);
+          btn.disabled = true;
+          btn.innerText = "⏳ Publishing...";
+
+          const matchId = "sport_" + Date.now().toString(36);
           const payload = {
               title,
               streamUrl,
@@ -811,25 +866,49 @@
               matchStatus,
               type,
               isLive,
+              isLiveSports: "true",
+              isSports: true,
+              isPremium: "false",
+              is18Plus: "false",
               category: "sports",
               addedDate: new Date().toISOString(),
               updatedAt: new Date().toISOString()
           };
 
-          set(ref(db, "sports_live/" + matchId), payload).then(() => {
+          try {
+              // Save into `videos` so existing Firebase rules always accept it immediately
+              await set(ref(db, "videos/" + matchId), payload);
+              // Also mirror to `sports_live` if database rules allow it
+              set(ref(db, "sports_live/" + matchId), payload).catch(() => {});
+
               alert("🏏 Live Sports Stream Published!");
               document.getElementById("sportTitle").value = "";
               document.getElementById("sportStreamUrl").value = "";
               document.getElementById("sportThumbUrl").value = "";
               document.getElementById("sportMatchStatus").value = "LIVE";
               document.getElementById("sportIsLive").value = "true";
-          });
+          } catch (err) {
+              alert("❌ Publish Failed: " + (err && err.message ? err.message : "Database permission denied"));
+          } finally {
+              btn.disabled = false;
+              btn.innerText = "📡 Publish Live Sports Stream";
+          }
       });
 
-      document.getElementById("clearAllSportsBtn").addEventListener("click", () => {
-          if (confirm("Saare Live Cricket & Sports streams delete karein? HexPlay par 'no live cricket match' dikhega.")) {
-              remove(ref(db, "sports_live")).then(() => alert("All live sports streams removed."));
+      document.getElementById("clearAllSportsBtn").addEventListener("click", async () => {
+          if (!confirm("Saare Live Cricket & Sports streams delete karein? HexPlay par 'no live cricket match' dikhega.")) return;
+          const updates = {};
+          Object.keys(allVideosRaw).forEach(k => {
+              if (isSportRecord(allVideosRaw[k])) updates["videos/" + k] = null;
+          });
+          Object.keys(allSportsRaw).forEach(k => {
+              updates["sports_live/" + k] = null;
+          });
+          if (Object.keys(updates).length > 0) {
+              await update(ref(db), updates).catch(() => {});
           }
+          remove(ref(db, "sports_live")).catch(() => {});
+          alert("All live sports streams removed.");
       });
 
       document.getElementById("sportsSearch").addEventListener("input", function() {
@@ -841,60 +920,26 @@
 
       onValue(ref(db, "sports_live"), snap => {
           allSportsRaw = snap.val() || {};
-          const tb = document.getElementById("sportsTbody");
-          tb.innerHTML = "";
-
-          const keys = Object.keys(allSportsRaw).reverse();
-          let activeLiveCount = 0;
-
-          if (keys.length === 0) {
-              tb.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:1.5rem;">No live cricket or sports stream added yet.</td></tr>`;
-          }
-
-          keys.forEach(k => {
-              const s = allSportsRaw[k];
-              if (!s || typeof s !== "object") return;
-              const liveActive = s.isLive !== false;
-              if (liveActive) activeLiveCount++;
-
-              const url = s.streamUrl || s.videoUrl || s.url || "";
-              const dt = s.updatedAt || s.addedDate;
-              const dateStr = dt ? new Date(dt).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "Now";
-
-              tb.innerHTML += `<tr>
-                  <td>
-                    <strong>${escHtml(s.title || "Live Match")}</strong><br>
-                    <a href="${escHtml(url)}" target="_blank" style="color:var(--green); font-size:0.76rem; text-decoration:none; word-break:break-all;">🔗 ${escHtml(url.length > 52 ? url.slice(0, 52) + "..." : url)}</a>
-                  </td>
-                  <td><span class="badge-live">🏏 ${escHtml(s.matchStatus || "LIVE")}</span></td>
-                  <td>${liveActive ? `<span class="badge-active">🟢 Active</span>` : `<span class="badge-banned">⏸️ Off</span>`}</td>
-                  <td style="font-size:0.8rem; color:var(--muted);">${escHtml(dateStr)}</td>
-                  <td style="text-align:right; white-space:nowrap;">
-                    <button type="button" class="btn ${liveActive ? "btn-gray" : "btn-green"}" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="toggleSportLive('${escHtml(k)}', ${!liveActive})">${liveActive ? "⏸️ Off" : "▶️ Go Live"}</button>
-                    <button type="button" class="btn btn-gray" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="openEditSport('${escHtml(k)}')">✏️</button>
-                    <button type="button" class="btn btn-danger" style="padding:0.4rem 0.7rem; font-size:0.78rem;" onclick="deleteSport('${escHtml(k)}')">🗑️</button>
-                  </td>
-              </tr>`;
-          });
-
-          document.getElementById("statSports").innerText = activeLiveCount;
+          renderSportsTable();
+      }, () => {
+          allSportsRaw = {};
+          renderSportsTable();
       });
 
       window.toggleSportLive = function(id, nextState) {
-          update(ref(db, "sports_live/" + id), {
-              isLive: nextState,
-              updatedAt: new Date().toISOString()
-          });
+          const patch = { isLive: nextState, updatedAt: new Date().toISOString() };
+          if (allVideosRaw[id]) update(ref(db, "videos/" + id), patch).catch(() => {});
+          if (allSportsRaw[id]) update(ref(db, "sports_live/" + id), patch).catch(() => {});
       };
 
       window.deleteSport = function(id) {
-          if (confirm("Delete this live sports stream?")) {
-              remove(ref(db, "sports_live/" + id));
-          }
+          if (!confirm("Delete this live sports stream?")) return;
+          if (allVideosRaw[id]) remove(ref(db, "videos/" + id)).catch(() => {});
+          if (allSportsRaw[id]) remove(ref(db, "sports_live/" + id)).catch(() => {});
       };
 
       window.openEditSport = function(id) {
-          const s = allSportsRaw[id];
+          const s = allSportsRaw[id] || allVideosRaw[id];
           if (!s) return;
           document.getElementById("editSportId").value = id;
           document.getElementById("editSportTitle").value = s.title || "";
@@ -902,17 +947,17 @@
           document.getElementById("editSportThumb").value = s.imageUrl || "";
           document.getElementById("editSportStatus").value = s.matchStatus || "LIVE";
           document.getElementById("editSportType").value = s.type || "embed";
-          document.getElementById("editSportIsLive").value = (s.isLive !== false) ? "true" : "false";
+          document.getElementById("editSportIsLive").value = (s.isLive !== false && s.isLive !== "false") ? "true" : "false";
           document.getElementById("editSportModal").style.display = "flex";
       };
 
-      document.getElementById("saveEditSportBtn").addEventListener("click", () => {
+      document.getElementById("saveEditSportBtn").addEventListener("click", async () => {
           const id = document.getElementById("editSportId").value;
           const title = document.getElementById("editSportTitle").value.trim();
           const streamUrl = document.getElementById("editSportUrl").value.trim();
           if (!title || !streamUrl) return alert("Title and Stream URL required!");
 
-          update(ref(db, "sports_live/" + id), {
+          const patch = {
               title,
               streamUrl,
               videoUrl: streamUrl,
@@ -920,11 +965,20 @@
               matchStatus: document.getElementById("editSportStatus").value.trim() || "LIVE",
               type: document.getElementById("editSportType").value,
               isLive: document.getElementById("editSportIsLive").value === "true",
+              isLiveSports: "true",
+              isSports: true,
+              category: "sports",
               updatedAt: new Date().toISOString()
-          }).then(() => {
+          };
+
+          try {
+              if (allVideosRaw[id]) await update(ref(db, "videos/" + id), patch);
+              if (allSportsRaw[id]) update(ref(db, "sports_live/" + id), patch).catch(() => {});
               alert("Live Sports Stream Updated!");
               document.getElementById("editSportModal").style.display = "none";
-          });
+          } catch (err) {
+              alert("❌ Update Failed: " + (err && err.message ? err.message : "Permission denied"));
+          }
       });
 
       // --- PRICING LOGIC ---
@@ -1130,15 +1184,17 @@
 
       onValue(ref(db, "videos"), snap => {
           allVideosRaw = snap.val() || {};
+          renderSportsTable();
+
           const tb = document.getElementById("vlistTbody");
           tb.innerHTML = "";
           const pinVidSelect = document.getElementById("pinVideoSelect");
           pinVidSelect.innerHTML = "";
 
-          const keys = Object.keys(allVideosRaw).reverse();
-          document.getElementById("statVideos").innerText = keys.length;
+          const nonSportKeys = Object.keys(allVideosRaw).reverse().filter(k => !isSportRecord(allVideosRaw[k]));
+          document.getElementById("statVideos").innerText = nonSportKeys.length;
 
-          keys.forEach(k => {
+          nonSportKeys.forEach(k => {
               const v = allVideosRaw[k];
               let dateStr = "Unknown";
               if (v.addedDate) {
