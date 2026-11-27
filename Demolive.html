@@ -1342,7 +1342,7 @@
            </div>
            <div class="watermark-logo">HEXPLAY</div>
        </div>
-       <video id="nativePlayer" controls playsinline webkit-playsinline style="display:none; background:#000;"></video>
+       <video id="nativePlayer" controls autoplay playsinline webkit-playsinline style="display:none; background:#000;"></video>
        <iframe id="iframePlayer" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
   </div>
@@ -1597,7 +1597,14 @@
       renderGallery(document.getElementById("searchInput").value);
       if (cat === "sports") {
           pendingSportsAutoPlay = true;
-          autoPlaySportsIfAvailable();
+          const played = autoPlaySportsIfAvailable();
+          if (!played) {
+              setTimeout(() => {
+                  if (pendingSportsAutoPlay && activeCategory === "sports" && !player.isOpen) {
+                      autoPlaySportsIfAvailable();
+                  }
+              }, 350);
+          }
       } else {
           pendingSportsAutoPlay = false;
       }
@@ -2540,6 +2547,11 @@
           clearTimeout(this.uiTimer);
           this.uiTimer = setTimeout(() => { this.smartOverlay.classList.remove("active"); }, 3500);
 
+          const nativePlayer = document.getElementById("nativePlayer");
+          if (nativePlayer && nativePlayer.muted) {
+              nativePlayer.muted = false;
+          }
+
           this.applyHorizontalLayoutOnly();
           this.tryFullscreenAndLock();
 
@@ -2739,13 +2751,22 @@
         this.smartOverlay.style.display = "none";
         this.touchCatcher.style.pointerEvents = "none";
         nativePlayer.style.display = "block";
+        nativePlayer.autoplay = true;
+        nativePlayer.muted = true;
+
+        const attemptPlay = () => {
+            nativePlayer.play().catch(() => {
+                nativePlayer.muted = true;
+                nativePlayer.play().catch(() => {});
+            });
+        };
 
         if (/\.m3u8(\?|$)/i.test(url) && window.Hls && window.Hls.isSupported()) {
             this.hls = new window.Hls({ enableWorker: true, lowLatencyMode: this.isLiveStream });
             this.hls.loadSource(url);
             this.hls.attachMedia(nativePlayer);
             this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-                nativePlayer.play().catch(() => {});
+                attemptPlay();
             });
             this.hls.on(window.Hls.Events.ERROR, (_, data) => {
                 if (data.fatal) {
@@ -2756,7 +2777,7 @@
             });
         } else {
             nativePlayer.src = url;
-            nativePlayer.play().catch(() => {});
+            attemptPlay();
         }
         this.scheduleReentryEnforcement();
     }
