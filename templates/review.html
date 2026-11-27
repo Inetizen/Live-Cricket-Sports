@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07070F">
+  <title>HexPlay Reviews – Movie & Web Series Guides, Ratings & Editorial Summaries</title>
+  <meta name="description" content="Explore clean editorial reviews, story summaries, ratings, and release guides for the latest movies and web series on HexPlay.">
+  <meta name="robots" content="index, follow">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "HexPlay Reviews",
+    "description": "Movie and series editorial reviews, ratings, and release guides."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07070F;
+      --surf: #0F0F1C;
+      --surf2: #181828;
+      --red: #E63946;
+      --red-glow: rgba(230, 57, 70, 0.22);
+      --text: #F0F0FF;
+      --muted: #6E6E98;
+      --sub: #a5a5b5;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 14px;
+      --font: 'Poppins', sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 7, 15, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.95rem 1.5rem;
+    }
+
+    nav {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      letter-spacing: -0.6px;
+    }
+
+    .logo-dot { color: var(--red); }
+
+    .badge-editorial {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--sub);
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, var(--red-glow) 0%, transparent 65%);
+      padding: 2rem 1.25rem 1.25rem;
+      text-align: center;
+    }
+
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero p {
+      color: var(--sub);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto 1.15rem;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.85rem 1.25rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--red); }
+
+    .search-btn {
+      padding: 0 1.4rem;
+      border-radius: 50px;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .category-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      text-decoration: none;
+      background: var(--surf);
+      color: var(--sub);
+      border: 1px solid var(--border);
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .cat-pill.active, .cat-pill:hover {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .row-head {
+      border-left: 3px solid var(--red);
+      padding-left: 0.85rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .row-head h2 { font-size: 1.2rem; font-weight: 600; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .review-card {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(230, 57, 70, 0.4);
+    }
+
+    .card-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--surf2);
+      overflow: hidden;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .rating-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffd166;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .card-body h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .meta-line {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .review-snippet {
+      font-size: 0.83rem;
+      color: var(--sub);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .read-more {
+      margin-top: auto;
+      padding-top: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    /* Review Detail Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 620px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .modal-box img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      padding: 1.35rem;
+    }
+
+    .modal-content h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-content p {
+      font-size: 0.88rem;
+      color: var(--sub);
+      line-height: 1.65;
+      margin: 0.8rem 0 1.2rem;
+    }
+
+    .close-btn {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--surf2);
+      color: #fff;
+      font-family: var(--font);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--surf);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="/?mode=review" class="logo"><span class="logo-dot">■</span> HexPlay Reviews</a>
+    <span class="badge-editorial">Editorial Guide & Ratings</span>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Movie & Series Reviews</h1>
+    <p>Unbiased editorial summaries, audience ratings, and release guides — curated for cinema fans.</p>
+    <form class="search-form" method="get" action="/">
+      <input type="hidden" name="mode" value="review">
+      <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Search movie or web series reviews...">
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+    <div class="category-pills">
+      <a href="/?cat=all&mode=review" class="cat-pill {% if active_cat == 'all' %}active{% endif %}">All Reviews</a>
+      <a href="/?cat=movie&mode=review" class="cat-pill {% if active_cat == 'movie' %}active{% endif %}">Movies</a>
+      <a href="/?cat=series&mode=review" class="cat-pill {% if active_cat == 'series' %}active{% endif %}">Web Series</a>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="row-head">
+    <h2>Latest Editorial Reviews</h2>
+  </div>
+
+  <div class="gallery">
+    {% for item in items %}
+    <article
+      class="review-card"
+      data-title="{{ item.title }}"
+      data-thumb="{{ item.thumbnail }}"
+      data-meta="{{ item.category }} • Released {{ item.release_date }} • Rating {{ item.rating }}"
+      data-review="{{ item.review_summary }}"
+      onclick="openReview(this)"
+    >
+      <div class="card-thumb">
+        <img src="{{ item.thumbnail }}" alt="{{ item.title }} thumbnail" loading="lazy">
+        <span class="cat-badge">{{ item.category }}</span>
+        <span class="rating-badge">★ {{ item.rating }}</span>
+      </div>
+      <div class="card-body">
+        <h3>{{ item.title }}</h3>
+        <div class="meta-line">Release: {{ item.release_date }}{% if item.episode_count %} • {{ item.episode_count }} Episodes{% endif %}</div>
+        <p class="review-snippet">{{ item.review_summary }}</p>
+        <span class="read-more">Read Full Review →</span>
+      </div>
+    </article>
+    {% else %}
+    <p style="color: var(--sub);">No matching reviews found right now.</p>
+    {% endfor %}
+  </div>
+</main>
+
+<div id="reviewModal" class="modal-bg" onclick="if(event.target === this) closeReview()">
+  <div class="modal-box">
+    <img id="modalThumb" src="" alt="Movie Thumbnail">
+    <div class="modal-content">
+      <h3 id="modalTitle"></h3>
+      <div id="modalMeta" class="meta-line"></div>
+      <p id="modalReview"></p>
+      <button type="button" class="close-btn" onclick="closeReview()">Close Review</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 HexPlay Editorial. All movie reviews, ratings, and thumbnails are provided for informational purposes only.</p>
+</footer>
+
+<script>
+  function openReview(el) {
+    document.getElementById("modalTitle").innerText = el.dataset.title;
+    document.getElementById("modalThumb").src = el.dataset.thumb;
+    document.getElementById("modalMeta").innerText = el.dataset.meta;
+    document.getElementById("modalReview").innerText = el.dataset.review;
+    document.getElementById("reviewModal").style.display = "flex";
+  }
+
+  function closeReview() {
+    document.getElementById("reviewModal").style.display = "none";
+  }
+</script>
+
+</body>
+</html>
